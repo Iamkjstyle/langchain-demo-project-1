@@ -1,2 +1,1 @@
-# langchain-demo-project-1
-this is the project of langchain that i learn from youtube and now uploading this project on github
+# This project is not done by himself i have learn it from youtube
