@@ -1,0 +1,37 @@
+from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+from langchain_core.prompts import PromptTemplate
+from langchain_core.output_parsers import PydanticOutputParser
+from typing import List
+from pydantic import BaseModel, Field
+
+load_dotenv()
+
+llm=ChatOpenAI(
+    model="gpt-4o-mini",
+    temperature=0.7
+)
+
+# 1. Pydantic class ko pehle define kiya
+class Recepie(BaseModel):
+    dish_name:str = Field(description="The name of the dish")
+    ingredients:List[str] = Field(description="A list of ingredients for the recipe")
+    prep_time_minutes:int = Field(description="The preparation time in minutes")
+
+# 2. Parser ko template se pehle banaya
+parser = PydanticOutputParser(pydantic_object=Recepie)
+
+# 3. Saare typos aur syntax errors theek kiye
+template = PromptTemplate(
+    template="Write a recipe for {dish_name}. List all the ingredients and the preparation time in minutes.\n{format_instructions}",
+    input_variables=["dish_name"],
+    partial_variables={'format_instructions': parser.get_format_instructions()}
+)
+
+# 4. Chain ke aakhir mein 'parser' joda, na ki 'Recepie'
+chain = template | llm | parser
+
+# 5. 'invoke' mein key ko quotes mein daala aur dish ka naam aacha diya
+result = chain.invoke({'dish_name': "Pasta Carbonara"})
+
+print(result)

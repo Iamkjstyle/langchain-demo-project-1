@@ -1,0 +1,36 @@
+from langchain_openai import ChatOpenAI
+from dotenv import load_dotenv
+from langchain_core.prompts import PromptTemplate
+from langchain_core.output_parsers import PydanticOutputParser
+from pydantic import BaseModel, Field
+
+load_dotenv()
+
+llm = ChatOpenAI(
+    model='gpt-4o-mini',
+    temperature=0.7
+)
+
+# Your Pydantic model is perfect
+class Person(BaseModel):
+    name: str
+    age: int
+    city: str
+
+# Your parser is also perfect
+parser = PydanticOutputParser(pydantic_object=Person)
+
+# This is the corrected part. We add the format_instructions to the template.
+template = PromptTemplate(
+    template="Generate the name, age, and city of a fictional person from the ancient Roman civilization.\n{format_instructions}",
+    input_variables=[],
+    partial_variables={"format_instructions": parser.get_format_instructions()}
+)
+
+# The chain now works because the llm will get the proper instructions
+chain = template | llm | parser
+
+result = chain.invoke({})
+
+# This will now print the structured Pydantic object
+print(result)
